@@ -1,0 +1,124 @@
+{
+  "name": "virtual-mouse-plugin",
+  "displayName": "Virtual Mouse & CDP UI Controller",
+  "version": "1.0.0",
+  "type": "plugins",
+  "category": "automation",
+  "publisherTier": "official_optional",
+  "removable": true,
+  "audience": "agent_callable",
+  "trustStatus": "verified_official",
+  "description": "Non-intrusive CDP virtual mouse and keyboard controller for autonomous UI testing (move, hover, click, drag, scroll, type, inspect, screenshot) with an optional glowing on-screen cursor overlay — never hijacks your physical OS cursor.",
+  "main": "extension.js",
+  "ui": "ui.js",
+  "discovery": {
+    "aliases": [
+      "virtual mouse",
+      "vmouse",
+      "cdp mouse",
+      "ui testing",
+      "cursor"
+    ],
+    "provides": [
+      "virtual-mouse",
+      "ui-automation"
+    ],
+    "triggers": {
+      "verbs": [
+        "click",
+        "hover",
+        "drag",
+        "scroll",
+        "type",
+        "test",
+        "inspect",
+        "screenshot"
+      ],
+      "nouns": [
+        "virtual mouse",
+        "mouse",
+        "cursor",
+        "button",
+        "ui",
+        "screen"
+      ]
+    }
+  },
+  "contributes": {
+    "tray": true,
+    "trayCapable": true,
+    "rightSection": false,
+    "views": [
+      {
+        "id": "virtual-mouse.tray",
+        "slot": "chat.topbar.pill",
+        "title": "Virtual Mouse"
+      }
+    ],
+    "commands": [
+      "virtual-mouse.getState",
+      "virtual-mouse.ping",
+      "virtual-mouse.move",
+      "virtual-mouse.click",
+      "virtual-mouse.drag",
+      "virtual-mouse.scroll",
+      "virtual-mouse.type",
+      "virtual-mouse.inspect",
+      "virtual-mouse.screenshot",
+      "virtual-mouse.clearLog"
+    ],
+    "tools": [
+      "vmouse_move",
+      "vmouse_click",
+      "vmouse_drag",
+      "vmouse_scroll",
+      "vmouse_type",
+      "vmouse_inspect",
+      "vmouse_screenshot"
+    ]
+  },
+  "settingsSchema": {
+    "cdpUrl": {
+      "type": "string",
+      "label": "CDP Endpoint URL",
+      "default": "http://127.0.0.1:9222",
+      "scope": "global"
+    },
+    "showVisualCursor": {
+      "type": "boolean",
+      "label": "Show Visual Cursor Overlay",
+      "default": true,
+      "scope": "global"
+    },
+    "stepDelayMs": {
+      "type": "number",
+      "label": "Pointer Step Delay (ms)",
+      "default": 25,
+      "scope": "global"
+    }
+  },
+  "schemaVersion": "1.0",
+  "permissions": [
+    "network",
+    "ui.topbar",
+    "agent.tools"
+  ],
+  "publisher": {
+    "id": "ostro-official",
+    "name": "OstroCowork Official"
+  },
+  "author": "Amar Kumar Singh <amar@ostrojs.com> (https://github.com/OstroCowork)",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/OstroCowork/virtual-mouse-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/OstroCowork/virtual-mouse-plugin/issues"
+  },
+  "repository": {
+    "type": "git",
+    "provider": "github",
+    "url": "https://github.com/OstroCowork/virtual-mouse-plugin.git",
+    "directory": "",
+    "branch": "main",
+    "browseUrl": "https://github.com/OstroCowork/virtual-mouse-plugin"
+  }
+}
