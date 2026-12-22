@@ -12,6 +12,7 @@ interface MouseActionLog {
 }
 
 interface VirtualMouseState {
+  readonly running: boolean;
   readonly connected: boolean;
   readonly activeTitle: string;
   readonly activeUrl: string;
@@ -34,6 +35,7 @@ function getBridge(): BridgeApi | undefined {
 export default function VirtualMouseTrayPill() {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<VirtualMouseState>({
+    running: false,
     connected: false,
     activeTitle: '',
     activeUrl: '',
@@ -42,6 +44,7 @@ export default function VirtualMouseTrayPill() {
     history: [],
   });
   const [pinging, setPinging] = useState(false);
+  const [toggling, setToggling] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const refresh = useCallback(async () => {
@@ -96,6 +99,16 @@ export default function VirtualMouseTrayPill() {
     }
   };
 
+  const handleToggleRunning = async (): Promise<void> => {
+    setToggling(true);
+    try {
+      await getBridge()?.executePluginCommand?.(state.running ? 'virtual-mouse.stop' : 'virtual-mouse.start');
+      await refresh();
+    } finally {
+      setToggling(false);
+    }
+  };
+
   return (
     <div ref={rootRef} style={{ position: 'relative', display: 'inline-flex' }}>
       <button
@@ -120,7 +133,7 @@ export default function VirtualMouseTrayPill() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ width: 15, height: 15 }}>
           <path d="M5 3l14 9-6 1.5L10.5 20z" />
         </svg>
-        {state.connected && (
+        {state.running && (
           <span
             style={{
               position: 'absolute',
@@ -129,7 +142,7 @@ export default function VirtualMouseTrayPill() {
               width: 6,
               height: 6,
               borderRadius: 999,
-              backgroundColor: '#34d399',
+              backgroundColor: state.connected ? '#34d399' : '#fbbf24',
             }}
           />
         )}
@@ -137,6 +150,7 @@ export default function VirtualMouseTrayPill() {
 
       {open && (
         <div
+          data-tray-popover="true"
           style={{
             position: 'fixed',
             top: 46,
@@ -166,8 +180,12 @@ export default function VirtualMouseTrayPill() {
 
           <div style={{ padding: '10px 14px', borderBottom: '1px solid #242632', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 11, color: state.connected ? '#34d399' : '#94a3b8' }}>
-                {state.connected ? '● CDP Connected' : '○ Idle (click Ping CDP)'}
+              <span style={{ fontSize: 11, color: state.running ? (state.connected ? '#34d399' : '#fbbf24') : '#94a3b8' }}>
+                {state.running
+                  ? state.connected
+                    ? '● Running · CDP Connected'
+                    : '● Running · Waiting for CDP'
+                  : '○ Stopped (click Start)'}
               </span>
               <span style={{ fontFamily: 'monospace', fontSize: 10.5, color: '#7dd3fc' }}>
                 ({state.lastX}, {state.lastY})
@@ -178,6 +196,24 @@ export default function VirtualMouseTrayPill() {
                 Target: {state.activeTitle}
               </div>
             )}
+            <button
+              type="button"
+              disabled={toggling}
+              onClick={() => void handleToggleRunning()}
+              style={{
+                width: '100%',
+                padding: '6px 10px',
+                borderRadius: 7,
+                border: state.running ? '1px solid rgba(244,63,94,0.5)' : 'none',
+                backgroundColor: state.running ? 'rgba(244,63,94,0.16)' : '#10b981',
+                color: state.running ? '#fda4af' : '#052e16',
+                fontWeight: 700,
+                fontSize: 11,
+                cursor: 'pointer',
+              }}
+            >
+              {toggling ? 'Updating…' : state.running ? '■ Stop Virtual Mouse' : '▶ Start Virtual Mouse'}
+            </button>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 type="button"

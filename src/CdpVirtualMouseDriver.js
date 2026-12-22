@@ -25,6 +25,7 @@ class CdpVirtualMouseDriver {
     this.context = context;
     this.lastX = 120;
     this.lastY = 120;
+    this.running = false;
     this.connected = false;
     this.activeTitle = '';
     this.activeUrl = '';
@@ -49,6 +50,7 @@ class CdpVirtualMouseDriver {
 
   getState() {
     return {
+      running: this.running,
       connected: this.connected,
       activeTitle: this.activeTitle,
       activeUrl: this.activeUrl,
@@ -56,6 +58,34 @@ class CdpVirtualMouseDriver {
       lastY: this.lastY,
       history: [...this.history],
     };
+  }
+
+  async start() {
+    this.running = true;
+    const pingRes = await this.ping();
+    this.recordAction('start', pingRes.ok ? 'Virtual mouse started' : 'Started (waiting for CDP)');
+    return { ok: true, running: this.running, connected: this.connected, error: pingRes.ok ? undefined : pingRes.error };
+  }
+
+  async stop() {
+    this.running = false;
+    this.connected = false;
+    try {
+      await this.withSession(async ({ evalJs }) => {
+        await evalJs(`document.getElementById('__ostro_vmouse_cursor')?.remove();`).catch(() => undefined);
+      });
+    } catch {
+      // CDP may already be offline when stopping
+    }
+    this.connected = false;
+    this.recordAction('stop', 'Virtual mouse stopped manually');
+    return { ok: true, running: false };
+  }
+
+  assertRunning() {
+    if (!this.running) {
+      throw new Error('Virtual Mouse is stopped. Click Start in the Virtual Mouse tray popup first.');
+    }
   }
 
   clearLog() {
@@ -200,6 +230,7 @@ class CdpVirtualMouseDriver {
   }
 
   async move(args = {}) {
+    this.assertRunning();
     return this.withSession(async ({ send, evalJs, cfg }) => {
       const pt = await this.resolvePoint(evalJs, args.x, args.y, args.selector);
       await this.smoothMove(send, evalJs, cfg, pt.x, pt.y, 5);
@@ -209,6 +240,7 @@ class CdpVirtualMouseDriver {
   }
 
   async click(args = {}) {
+    this.assertRunning();
     return this.withSession(async ({ send, evalJs, cfg }) => {
       const pt = await this.resolvePoint(evalJs, args.x, args.y, args.selector);
       const button = args.button === 'right' ? 'right' : 'left';
@@ -224,6 +256,7 @@ class CdpVirtualMouseDriver {
   }
 
   async drag(args = {}) {
+    this.assertRunning();
     return this.withSession(async ({ send, evalJs, cfg }) => {
       const from = await this.resolvePoint(evalJs, args.fromX, args.fromY, args.fromSelector);
       const to = await this.resolvePoint(evalJs, args.toX, args.toY, args.toSelector);
@@ -237,6 +270,7 @@ class CdpVirtualMouseDriver {
   }
 
   async scroll(args = {}) {
+    this.assertRunning();
     return this.withSession(async ({ send, evalJs }) => {
       const pt = await this.resolvePoint(evalJs, args.x, args.y, args.selector);
       const deltaX = Number(args.deltaX || 0);
@@ -248,6 +282,7 @@ class CdpVirtualMouseDriver {
   }
 
   async type(args = {}) {
+    this.assertRunning();
     return this.withSession(async ({ send, evalJs, cfg }) => {
       if (args.selector) {
         const pt = await this.resolvePoint(evalJs, undefined, undefined, args.selector);
@@ -269,6 +304,7 @@ class CdpVirtualMouseDriver {
   }
 
   async inspect(args = {}) {
+    this.assertRunning();
     return this.withSession(async ({ evalJs }) => {
       const q = String(args.query || '').toLowerCase();
       const elements = await evalJs(`(() => {
@@ -286,6 +322,7 @@ class CdpVirtualMouseDriver {
   }
 
   async screenshot(args = {}) {
+    this.assertRunning();
     return this.withSession(async ({ send }) => {
       const { data } = await send('Page.captureScreenshot', { format: 'png' });
       const outPath = args.outputPath

@@ -12,6 +12,8 @@ class VirtualMousePlugin {
     this.driver = new CdpVirtualMouseDriver(context);
 
     context.commands.registerCommand('virtual-mouse.getState', () => this.driver.getState());
+    context.commands.registerCommand('virtual-mouse.start', () => this.driver.start());
+    context.commands.registerCommand('virtual-mouse.stop', () => this.driver.stop());
     context.commands.registerCommand('virtual-mouse.ping', () => this.driver.ping());
     context.commands.registerCommand('virtual-mouse.move', (a) => this.driver.move(a || {}));
     context.commands.registerCommand('virtual-mouse.click', (a) => this.driver.click(a || {}));

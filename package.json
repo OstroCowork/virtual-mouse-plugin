@@ -57,6 +57,8 @@
     ],
     "commands": [
       "virtual-mouse.getState",
+      "virtual-mouse.start",
+      "virtual-mouse.stop",
       "virtual-mouse.ping",
       "virtual-mouse.move",
       "virtual-mouse.click",
